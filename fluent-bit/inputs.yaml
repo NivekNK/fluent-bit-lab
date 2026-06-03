@@ -1,0 +1,45 @@
+pipeline:
+  inputs:
+    - name: tail
+      tag: lab.app
+      path: /var/log/lab/app.log
+      parser: lab_app_kv
+      read_from_head: true
+      db: /tmp/fluent-bit-lab/app-tail.db
+      db.sync: normal
+      buffer_chunk_size: 32k
+      buffer_max_size: 256k
+      mem_buf_limit: 10M
+
+    - name: tail
+      tag: lab.json
+      path: /var/log/lab/events.ndjson
+      parser: lab_json
+      read_from_head: true
+      db: /tmp/fluent-bit-lab/json-tail.db
+      db.sync: normal
+      buffer_chunk_size: 32k
+      buffer_max_size: 256k
+      mem_buf_limit: 10M
+
+    - name: tail
+      tag: lab.manual
+      path: /var/log/lab/manual.log
+      parser: lab_app_kv
+      read_from_head: true
+      db: /tmp/fluent-bit-lab/manual-tail.db
+      db.sync: normal
+      buffer_chunk_size: 32k
+      buffer_max_size: 256k
+      mem_buf_limit: 10M
+
+    - name: tail
+      tag: lab.access
+      path: /var/log/lab/access.log
+      parser: lab_access
+      read_from_head: true
+      db: /tmp/fluent-bit-lab/access-tail.db
+      db.sync: normal
+      buffer_chunk_size: 32k
+      buffer_max_size: 256k
+      mem_buf_limit: 10M

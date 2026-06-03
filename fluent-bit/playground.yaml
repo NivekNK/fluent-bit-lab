@@ -1,0 +1,15 @@
+# This file is intentionally included by fluent-bit.yaml.
+# Add temporary inputs, filters, or outputs here while learning.
+#
+# Example:
+#
+# pipeline:
+#   filters:
+#     - name: grep
+#       match: lab.*
+#       regex: level critical
+
+pipeline:
+  inputs: []
+  filters: []
+  outputs: []

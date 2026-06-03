@@ -1,0 +1,35 @@
+services:
+  log-generator:
+    image: ${LOG_GENERATOR_IMAGE:-alpine:3.20}
+    container_name: fluent-bit-lab-generator
+    command: ["/bin/sh", "/lab/generate-logs.sh"]
+    environment:
+      LAB_LOG_DIR: /var/log/lab
+      AUTO_GENERATE_LOGS: ${AUTO_GENERATE_LOGS:-false}
+      LOG_INTERVAL_SECONDS: ${LOG_INTERVAL_SECONDS:-2}
+    volumes:
+      - lab-input-logs:/var/log/lab
+      - lab-output-logs:/var/log/lab-output:ro
+      - ./generator/generate-logs.sh:/lab/generate-logs.sh:ro
+    restart: unless-stopped
+
+  fluent-bit:
+    image: ${FLUENT_BIT_IMAGE:-fluent/fluent-bit:5.0}
+    container_name: fluent-bit-lab-agent
+    command: ["-c", "/fluent-bit/etc/fluent-bit.yaml"]
+    volumes:
+      - lab-input-logs:/var/log/lab:ro
+      - lab-output-logs:/var/log/lab-output
+      - fluent-bit-state:/tmp/fluent-bit-lab
+      - ./fluent-bit.yaml:/fluent-bit/etc/fluent-bit.yaml:ro
+      - ./fluent-bit:/fluent-bit/etc/fluent-bit:ro
+    ports:
+      - "${FLUENT_BIT_HTTP_PORT:-2020}:2020"
+    depends_on:
+      - log-generator
+    restart: unless-stopped
+
+volumes:
+  lab-input-logs:
+  lab-output-logs:
+  fluent-bit-state:

@@ -1,0 +1,25 @@
+pipeline:
+  outputs:
+    - name: stdout
+      match: lab.*
+      format: json_lines
+      json_date_format: iso8601
+
+    - name: stdout
+      match: alerts.*
+      format: json_lines
+      json_date_format: iso8601
+
+    - name: file
+      match: lab.*
+      path: /var/log/lab-output
+      file: processed.jsonl
+      format: plain
+      mkdir: true
+
+    - name: file
+      match: alerts.*
+      path: /var/log/lab-output
+      file: alerts.jsonl
+      format: plain
+      mkdir: true

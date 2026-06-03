@@ -1,0 +1,39 @@
+pipeline:
+  filters:
+    - name: grep
+      match: lab.*
+      exclude: message healthcheck
+
+    - name: grep
+      match: lab.access
+      exclude: path ^/health$
+
+    - name: modify
+      match: lab.*
+      Add:
+        - lab fluent-bit-lab
+        - environment docker_sandbox
+        - team devops_lab
+        - stream processed
+      Rename:
+        - user username
+      Copy:
+        - service source_service
+
+    - name: modify
+      match: lab.*
+      Condition: Key_Value_Matches level ^(error|critical)$
+      Add:
+        - alert true
+        - priority high
+
+    - name: rewrite_tag
+      match_regex: '^lab\.(app|json|manual)$'
+      rule: '$level ^(error|critical)$ alerts.$TAG true'
+      emitter_name: lab_alert_emitter
+      emitter_storage.type: filesystem
+
+    - name: modify
+      match: alerts.*
+      Set:
+        - stream alerts

@@ -1,0 +1,21 @@
+parsers:
+  - name: lab_app_kv
+    format: regex
+    regex: '^(?<time>[^ ]+) level=(?<level>[a-z]+) service=(?<service>[^ ]+) user=(?<user>[^ ]+) trace_id=(?<trace_id>[^ ]+) message="(?<message>.*)"$'
+    time_key: time
+    time_format: '%Y-%m-%dT%H:%M:%S%z'
+    time_keep: on
+
+  - name: lab_json
+    format: json
+    time_key: ts
+    time_format: '%Y-%m-%dT%H:%M:%S%z'
+    time_keep: on
+
+  - name: lab_access
+    format: regex
+    regex: '^(?<client_ip>[^ ]+) - - \[(?<time>[^\]]+)\] "(?<method>[A-Z]+) (?<path>[^ ]+) HTTP/(?<http_version>[^"]+)" (?<status>[0-9]{3}) (?<bytes>[0-9]+) "(?<referer>[^"]*)" "(?<user_agent>[^"]*)"$'
+    time_key: time
+    time_format: '%d/%b/%Y:%H:%M:%S %z'
+    time_keep: on
+    types: status:integer bytes:integer
